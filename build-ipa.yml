@@ -1,0 +1,75 @@
+name: Build Unsigned iOS IPA (Kazakh Draw 2)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 15+
+        run: |
+          echo "Available Xcode installations:"
+          ls -d /Applications/Xcode*.app
+          if [ -d "/Applications/Xcode_16.2.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
+          elif [ -d "/Applications/Xcode_15.4.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen &> /dev/null; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build unsigned Release .app
+        run: |
+          mkdir -p build/DerivedData
+          xcodebuild \
+            -project KazakhDraw2.xcodeproj \
+            -scheme KazakhDraw2 \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            ENABLE_BITCODE=NO \
+            clean build
+
+      - name: Package KazakhDraw2.ipa
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/KazakhDraw2.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: Built .app not found at $APP_PATH"
+            exit 1
+          fi
+          rm -rf build/Payload build/KazakhDraw2.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/KazakhDraw2.app
+          cd build
+          zip -qry KazakhDraw2.ipa Payload
+          ls -lh KazakhDraw2.ipa
+
+      - name: Upload KazakhDraw2.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KazakhDraw2-iOS-IPA
+          path: build/KazakhDraw2.ipa
+          retention-days: 30
