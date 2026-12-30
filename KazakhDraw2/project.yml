@@ -1,0 +1,63 @@
+name: KazakhDraw2
+options:
+  bundleIdPrefix: kz.kazakhdraw
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+  defaultConfig: Release
+  groupSortPosition: top
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    PRODUCT_NAME: "KazakhDraw2"
+    PRODUCT_BUNDLE_IDENTIFIER: "kz.kazakhdraw.app"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    ENABLE_BITCODE: NO
+    SWIFT_OPTIMIZATION_LEVEL: "-O"
+    ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
+    LD_RUNPATH_SEARCH_PATHS:
+      - "$(inherited)"
+      - "@executable_path/Frameworks"
+    INFOPLIST_FILE: KazakhDraw2/Resources/Info.plist
+  configs:
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+
+targets:
+  KazakhDraw2:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: KazakhDraw2
+        excludes:
+          - "**/*.md"
+    settings:
+      base:
+        INFOPLIST_FILE: KazakhDraw2/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        OTHER_LDFLAGS:
+          - "-lsqlite3"
+    dependencies:
+      - sdk: libsqlite3.tbd
+      - sdk: AVFoundation.framework
+      - sdk: Photos.framework
+      - sdk: PhotosUI.framework
+      - sdk: ImageIO.framework
+      - sdk: UniformTypeIdentifiers.framework
+      - sdk: CoreGraphics.framework
+      - sdk: QuartzCore.framework
+      - sdk: UIKit.framework
+      - sdk: SwiftUI.framework
